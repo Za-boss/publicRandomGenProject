@@ -39,7 +39,7 @@ const generateStat = () => {
     return total;
 }
 const createCharacterElement = (character) => {
-
+    console.log(character)
 } 
 const generateCharacter = () => {
     let character = {
@@ -84,31 +84,47 @@ const generateCharacter = () => {
             character.Proficiencies.push(serverData.backgrounds[selectedBackground].skillProficiencies[i])
         }
 
-        //finish up class stuff and skill values when you come back to this
         let classes = Object.keys(serverData.classes)
         let selectedClass = classes[Math.floor(Math.random() * classes.length)] 
         character.Class = selectedClass
 
         let selectionCount = serverData.classes[selectedClass].proficiencyCount
         let proficiencies = serverData.classes[selectedClass].skillProficiencies
-        let loopCount = 0
-        // for this section, go through the provided proficiencies, if a proficiency has already been selected in the background selector, remove it from the array
-        //each time a new proficiency is selected, remove it from the proficiencies array
-        
-        for (let i = 0; i < selectionCount; i++) {
-            let selectedIndex = Math.floor(Math.random() * proficiencies.length - loopCount)
-
-            if (selectedIndex < 0 || selectedIndex > proficiencies.length - 1) {
-                console.log("selected out of range")
-                console.log(selectedIndex)
+        for (let i = 0; i < proficiencies.length; i++) {
+            if (character.Proficiencies.includes(proficiencies[i])) {
+                proficiencies.splice(i, 1)
             }
-            
-            character.Proficiencies.push(proficiencies[Math.floor(Math.random() * proficiencies.length)])
-            loopCount++
         }
         
-        console.log(serverData)
-        console.log(character)
+        for (let i = 0; i < selectionCount; i++) {
+            let selectedIndex = Math.floor(Math.random() * proficiencies.length)
+            
+            character.Proficiencies.push(proficiencies[selectedIndex])
+            proficiencies.splice(selectedIndex, 1)
+        }
+
+        let unallocatedStats = Object.keys(character.Skills)
+        let optimalStats = serverData.classes[selectedClass].optimalStats
+        for (let i = 0; i < unallocatedStats.length; i++) {
+            if (optimalStats.includes(unallocatedStats[i])) {
+                unallocatedStats.splice(i, 1)
+            }
+        }
+        for (let i = 0; i < optimalStats.length; i++) {
+            character.Skills[optimalStats[i]] = statRolls[statRolls.length - 1] + (2 - i)
+            statRolls.splice(statRolls.length - 1, 1)
+        }
+        for (let i = 0; i < unallocatedStats.length; i++) {
+            let statIndex = Math.floor(Math.random() * statRolls.length)
+            character.Skills[unallocatedStats[i]] = statRolls[statIndex]
+            statRolls.splice(statIndex, 1)
+        }
+        console.log(unallocatedStats)
+        //
+
+        character.HP = serverData.classes[selectedClass].startingHP + (Math.floor((character.Skills.CON - 10) / 2))
+
+        createCharacterElement(character)
     })
 }
 const getServerData = () => {
