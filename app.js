@@ -1,7 +1,4 @@
 "use strict";
-/*
-
-*/
 const BIN_ID = "68b60cf443b1c97be93391c7"
 const API_KEY = "$2a$10$.i12/2Y6Scle74nhTsBdHepfADCsA1gPDR.DCqcoLQaDYmlbuqG0W"
 let characters = []
@@ -103,7 +100,6 @@ const generateCharacter = () => {
         
         for (let i = 0; i < selectionCount; i++) {
             let selectedIndex = Math.floor(Math.random() * proficiencies.length)
-            
             character.Proficiencies.push(proficiencies[selectedIndex])
             proficiencies.splice(selectedIndex, 1)
         }
@@ -124,8 +120,6 @@ const generateCharacter = () => {
             character.Skills[unallocatedStats[i]] = statRolls[statIndex]
             statRolls.splice(statIndex, 1)
         }
-        console.log(unallocatedStats)
-        //
 
         character.HP = serverData.classes[selectedClass].startingHP + (Math.floor((character.Skills.CON - 10) / 2))
         characters.push(character)
