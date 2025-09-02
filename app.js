@@ -1,31 +1,10 @@
 "use strict";
 /*
-on character generation, generate stats for STR, DEX, CON, INT, WIS, CHA, choose a background and a race, as well as a class
-for simplicity, all characters will start at level 1
-all characters get an assignable +1 and +2 bonus to their stats
-
-server side stuff:
-classes:
-(optimal stat spread)
-(starting hp)
-(skill proficiencies)
-
-backgrounds:
-(add skill proficiencies)
-
-races:
-(determines the name your character will have)
-
-names:
-just a bunch of random names based on your current race
-
-client side stuff:
-stats
 
 */
 const BIN_ID = "68b60cf443b1c97be93391c7"
 const API_KEY = "$2a$10$.i12/2Y6Scle74nhTsBdHepfADCsA1gPDR.DCqcoLQaDYmlbuqG0W"
-
+let characters = []
 const generateStat = () => {
     let rolls = []
     for (let i = 0; i < 4; i++) {
@@ -39,7 +18,35 @@ const generateStat = () => {
     return total;
 }
 const createCharacterElement = (character) => {
-    console.log(character)
+    const container = document.querySelector("#listContainer")
+    const charDiv = document.createElement("div")
+    charDiv.classList.add("listItem")
+    const charName = document.createElement("h1")
+    const charClass = document.createElement("h2")
+    const charRace = document.createElement("h2")
+    const charBackground = document.createElement("h2")
+    const charStats = document.createElement("h3")
+    const charHP = document.createElement("h3")
+    const charProficiencies = document.createElement("h4")
+    charName.textContent = character.Name
+    charClass.textContent = `Class: ${character.Class}`
+    charRace.textContent = `Race: ${character.Race}`
+    charBackground.textContent = `Background: ${character.Background}`
+    charHP.textContent = `HP: ${character.HP}`
+    charStats.textContent = `Stats: ${Object.entries(character.Skills)
+        .map(([key, val]) => `${key}: ${val}`)
+        .join(" | ")
+    }`
+    charProficiencies.textContent = `Proficiencies: ${character.Proficiencies.join(', ')}`
+
+    charDiv.appendChild(charName)
+    charDiv.appendChild(charClass)
+    charDiv.appendChild(charRace)
+    charDiv.appendChild(charBackground)
+    charDiv.appendChild(charHP)
+    charDiv.appendChild(charStats)
+    charDiv.appendChild(charProficiencies)
+    container.appendChild(charDiv)
 } 
 const generateCharacter = () => {
     let character = {
@@ -57,9 +64,7 @@ const generateCharacter = () => {
             "WIS" : null,
             "CHA" : null
         },
-        "Proficiencies" : [
-
-        ]
+        "Proficiencies" : []
     }
     let statRolls = []
     for (let i = 0; i < 6; i++) {
@@ -123,7 +128,7 @@ const generateCharacter = () => {
         //
 
         character.HP = serverData.classes[selectedClass].startingHP + (Math.floor((character.Skills.CON - 10) / 2))
-
+        characters.push(character)
         createCharacterElement(character)
     })
 }
